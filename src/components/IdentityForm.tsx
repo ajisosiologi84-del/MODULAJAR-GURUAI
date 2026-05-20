@@ -10,6 +10,8 @@ export interface IdentityData {
   class: string;
   semester: string;
   duration: string;
+  hoursPerWeek: string;
+  weeksPerYearCount: string;
   topic: string;
   model: string;
   studentHobbies: string;
@@ -24,6 +26,31 @@ export interface IdentityData {
   agencyLogo?: string;
 }
 
+const splitCommas = (str: string): string[] => {
+  const result: string[] = [];
+  let current = "";
+  let depth = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str[i];
+    if (char === '(') {
+      depth++;
+      current += char;
+    } else if (char === ')') {
+      depth = Math.max(0, depth - 1);
+      current += char;
+    } else if (char === ',' && depth === 0) {
+      result.push(current.trim());
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  if (current) {
+    result.push(current.trim());
+  }
+  return result.filter(Boolean);
+};
+
 interface MultiCheckboxGroupProps {
   label: string;
   options: string[];
@@ -33,7 +60,7 @@ interface MultiCheckboxGroupProps {
 }
 
 const MultiCheckboxGroup: React.FC<MultiCheckboxGroupProps> = ({ label, options, value, onChange, placeholder = "Ketik kustom & tekan Tambah..." }) => {
-  const selectedValues = value ? value.split(",").map(v => v.trim()).filter(Boolean) : [];
+  const selectedValues = value ? Array.from(new Set(splitCommas(value))) : [];
   
   const handleToggle = (option: string) => {
     let nextValues: string[];
@@ -43,7 +70,7 @@ const MultiCheckboxGroup: React.FC<MultiCheckboxGroupProps> = ({ label, options,
     } else {
       nextValues = [...selectedValues, option];
     }
-    onChange(nextValues.join(", "));
+    onChange(Array.from(new Set(nextValues)).join(", "));
   };
 
   const [customVal, setCustomVal] = useState("");
@@ -53,10 +80,12 @@ const MultiCheckboxGroup: React.FC<MultiCheckboxGroupProps> = ({ label, options,
     const trimmed = customVal.trim();
     if (trimmed && !selectedValues.includes(trimmed)) {
       const nextValues = [...selectedValues, trimmed];
-      onChange(nextValues.join(", "));
+      onChange(Array.from(new Set(nextValues)).join(", "));
       setCustomVal("");
     }
   };
+
+  const customOptions = Array.from(new Set(selectedValues.filter(val => !options.includes(val))));
 
   return (
     <div className="space-y-2">
@@ -89,10 +118,10 @@ const MultiCheckboxGroup: React.FC<MultiCheckboxGroupProps> = ({ label, options,
           );
         })}
         {/* Render selected custom items not in the predefined list */}
-        {selectedValues.filter(val => !options.includes(val)).map((val) => (
+        {customOptions.map((val) => (
           <button
             type="button"
-            key={val}
+            key={`custom-${val}`}
             onClick={() => handleToggle(val)}
             className="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"
           >
@@ -172,20 +201,20 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({ data, onChange, onRe
             <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
               <User size={14} className="text-gray-400" /> Nama Guru
             </label>
-            <input type="text" name="teacherName" value={data.teacherName} onChange={handleChange} placeholder="Nama Guru" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+            <input type="text" name="teacherName" value={data.teacherName || ""} onChange={handleChange} placeholder="Nama Guru" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
               <School size={14} className="text-gray-400" /> Nama Sekolah
             </label>
-            <input type="text" name="schoolName" value={data.schoolName} onChange={handleChange} placeholder="Nama Sekolah" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+            <input type="text" name="schoolName" value={data.schoolName || ""} onChange={handleChange} placeholder="Nama Sekolah" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700">Jenjang</label>
-            <select name="level" value={data.level} onChange={handleChange} className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+            <select name="level" value={data.level || "SMA"} onChange={handleChange} className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
               <option value="SD">SD</option>
               <option value="SMP">SMP</option>
               <option value="SMA">SMA</option>
@@ -194,21 +223,49 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({ data, onChange, onRe
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700">Mapel</label>
-            <input type="text" name="subject" value={data.subject} onChange={handleChange} placeholder="Sosiologi" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+            <input type="text" name="subject" value={data.subject || ""} onChange={handleChange} placeholder="Sosiologi" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700">Fase / Kelas</label>
             <div className="flex gap-2">
-              <select name="phase" value={data.phase} onChange={handleChange} className="w-1/2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+              <select name="phase" value={data.phase || "E"} onChange={handleChange} className="w-1/2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
                 <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option>
               </select>
-              <select name="class" value={data.class} onChange={handleChange} className="w-1/2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+              <select name="class" value={data.class || ""} onChange={handleChange} className="w-1/2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
                 <option value="" disabled>Kelas</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(num => (
                   <option key={num} value={num.toString()}>{num}</option>
                 ))}
               </select>
             </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-gray-700">Semester</label>
+            <select name="semester" value={data.semester || "Semester 1"} onChange={handleChange} className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+              <option value="Semester 1">Semester 1</option>
+              <option value="Semester 2">Semester 2</option>
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
+              <Clock size={14} className="text-gray-400" /> Alokasi Waktu (per RPP)
+            </label>
+            <input type="text" name="duration" value={data.duration || ""} onChange={handleChange} placeholder="Contoh: 2 x 45 Menit" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
+              <Clock size={14} className="text-emerald-500 animate-pulse" /> Jam per Minggu
+            </label>
+            <input type="text" name="hoursPerWeek" value={data.hoursPerWeek || ""} onChange={handleChange} placeholder="Contoh: 3 x 45 Menit" className="w-full px-3 py-2 bg-emerald-50/50 border border-emerald-200 focus:border-emerald-500 focus:bg-white rounded-lg text-sm font-medium" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
+              <Calendar size={14} className="text-slate-400" /> Jml Pekan / Tahun <span className="text-[10px] text-gray-400 font-normal">(Opsional)</span>
+            </label>
+            <input type="text" name="weeksPerYearCount" value={data.weeksPerYearCount || ""} onChange={handleChange} placeholder="Contoh: 36 Pekan" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
           </div>
         </div>
 
@@ -298,19 +355,19 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({ data, onChange, onRe
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-gray-700">Tempat Pembuatan</label>
-              <input type="text" name="creationPlace" value={data.creationPlace} onChange={handleChange} placeholder="Contoh: Jakarta" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+              <input type="text" name="creationPlace" value={data.creationPlace || ""} onChange={handleChange} placeholder="Contoh: Jakarta" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-gray-700">NIP Guru</label>
-              <input type="text" name="teacherNip" value={data.teacherNip} onChange={handleChange} placeholder="NIP Guru" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+              <input type="text" name="teacherNip" value={data.teacherNip || ""} onChange={handleChange} placeholder="NIP Guru" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-gray-700">Nama Kepala Sekolah</label>
-              <input type="text" name="principalName" value={data.principalName} onChange={handleChange} placeholder="Nama Kepala Sekolah" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+              <input type="text" name="principalName" value={data.principalName || ""} onChange={handleChange} placeholder="Nama Kepala Sekolah" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-gray-700">NIP Kepala Sekolah</label>
-              <input type="text" name="principalNip" value={data.principalNip} onChange={handleChange} placeholder="NIP Kepala Sekolah" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
+              <input type="text" name="principalNip" value={data.principalNip || ""} onChange={handleChange} placeholder="NIP Kepala Sekolah" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
             </div>
           </div>
         </div>

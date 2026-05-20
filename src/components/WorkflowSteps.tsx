@@ -40,13 +40,13 @@ interface WorkflowStepsProps {
 const STEPS = [
   { id: 1, title: "CP ke Tujuan Pembelajaran", icon: Target, category: "Analisis" },
   { id: 2, title: "Alur Tujuan Pembelajaran", icon: ChevronRight, category: "Perancangan" },
-  { id: 3, title: "Analisis Profil Murid", icon: Users, category: "Diferensiasi" },
-  { id: 4, title: "Kerangka Pembelajaran", icon: Layout, category: "Framework" },
-  { id: 5, title: "Pengalaman Belajar", icon: Zap, category: "Aktivitas" },
-  { id: 6, title: "Asesmen Awal (Diagnostic)", icon: Search, category: "Evaluasi" },
-  { id: 7, title: "Pembelajaran Diferensiasi", icon: Dna, category: "Inklusi" },
-  { id: 8, title: "Asesmen Formatif & Sumatif", icon: ClipboardList, category: "Evaluasi" },
-  { id: 9, title: "Rubrik Penilaian Terperinci", icon: Table, category: "Dokumen" },
+  { id: 3, title: "Menentukan Kerangka Pembelajaran", icon: Layout, category: "Framework" },
+  { id: 4, title: "Menentukan Pengalaman Belajar", icon: Zap, category: "Aktivitas" },
+  { id: 5, title: "Menentukan Asesmen", icon: ClipboardList, category: "Evaluasi" },
+  { id: 6, title: "Menentukan Rubrik", icon: Table, category: "Dokumen" },
+  { id: 7, title: "Merancang Asesmen Awal", icon: Search, category: "Evaluasi" },
+  { id: 8, title: "Merancang Pembelajaran Diferensiasi", icon: Dna, category: "Inklusi" },
+  { id: 9, title: "Asesmen Formatif & Sumatif", icon: ClipboardList, category: "Evaluasi" },
   { id: 10, title: "Finalisasi Modul Ajar", icon: Sparkles, category: "Output" },
 ];
 
@@ -141,6 +141,11 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
   const [activePrompt, setActivePrompt] = useState("");
   const [promptCopied, setPromptCopied] = useState(false);
 
+  // Subtabs for dynamic steps
+  const [rubrikSubTab, setRubrikSubTab] = useState<'part1' | 'part2'>('part1');
+  const [awalSubTab, setAwalSubTab] = useState<'nonKognitif' | 'kognitifMateri' | 'kognitifKompetensi'>('nonKognitif');
+  const [formatifSumatifSubTab, setFormatifSumatifSubTab] = useState<'formatif' | 'sumatif'>('formatif');
+
   // Auto-generate or reset prompt view on step change
   useEffect(() => {
     setEditContent(results[currentStep] || "");
@@ -157,19 +162,21 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
       case 2: 
         return PROMPTS.STEP_2_ATP(identity); 
       case 3: 
-        return PROMPTS.STEP_3_PROFIL_MURID(identity); 
+        return PROMPTS.STEP_3_KERANGKA(identity); 
       case 4: 
-        return PROMPTS.STEP_4_KERANGKA(identity, identity.topic); 
+        return PROMPTS.STEP_4_PENGALAMAN(identity); 
       case 5: 
-        return PROMPTS.STEP_5_PENGALAMAN(identity, identity.topic); 
+        return PROMPTS.STEP_5_ASESMEN(identity); 
       case 6: 
-        return PROMPTS.STEP_6_ASESMEN_AWAL(identity, identity.topic); 
+        return rubrikSubTab === 'part1' ? PROMPTS.STEP_6_RUBRIK_PART1(identity) : PROMPTS.STEP_6_RUBRIK_PART2(identity); 
       case 7: 
-        return PROMPTS.STEP_7_DIFERENSIASI(identity, identity.topic); 
+        if (awalSubTab === 'nonKognitif') return PROMPTS.STEP_7_AWAL_NON_KOGNITIF(identity);
+        if (awalSubTab === 'kognitifMateri') return PROMPTS.STEP_7_AWAL_KOGNITIF_MATERI(identity);
+        return PROMPTS.STEP_7_AWAL_KOGNITIF_KOMPETENSI(identity);
       case 8: 
-        return PROMPTS.STEP_8_ASESMEN_PROSES(identity, identity.topic); 
+        return PROMPTS.STEP_8_DIFERENSIASI(identity); 
       case 9: 
-        return PROMPTS.STEP_9_RUBRIK(identity, identity.topic); 
+        return formatifSumatifSubTab === 'formatif' ? PROMPTS.STEP_9_FORMATIF(identity) : PROMPTS.STEP_9_SUMATIF(identity); 
       case 10: 
         const allContext = Object.entries(results)
           .filter(([k]) => parseInt(k) < 10 && results[parseInt(k)])
@@ -180,6 +187,12 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
         return "";
     }
   };
+
+  useEffect(() => {
+    if (activePrompt) {
+      setActivePrompt(getPromptText());
+    }
+  }, [rubrikSubTab, awalSubTab, formatifSumatifSubTab]);
 
   const generateStep = () => {
     if (hasMissingFields) return;
@@ -333,6 +346,73 @@ export const WorkflowSteps: React.FC<WorkflowStepsProps> = ({
             </div>
           ) : (
             <div className="space-y-6">
+              {/* Optional sub-tabs depending on current step */}
+              {currentStep === 6 && (
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Pilihan Sub-Sinyal Rubrik:</label>
+                  <div className="flex bg-slate-100 p-1.5 rounded-2xl gap-1">
+                    <button
+                      onClick={() => setRubrikSubTab('part1')}
+                      className={`flex-1 py-2 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${rubrikSubTab === 'part1' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                    >
+                      1. Tentukan Kriteria Rubrik
+                    </button>
+                    <button
+                      onClick={() => setRubrikSubTab('part2')}
+                      className={`flex-1 py-2 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${rubrikSubTab === 'part2' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                    >
+                      2. Rancang Rubrik Lengkap (4 Level)
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {currentStep === 7 && (
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Jenis Asesmen Awal:</label>
+                  <div className="flex bg-slate-100 p-1.5 rounded-2xl gap-1 overflow-x-auto scrollbar-none">
+                    <button
+                      onClick={() => setAwalSubTab('nonKognitif')}
+                      className={`flex-1 min-w-[120px] py-2 text-center text-[10px] font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap ${awalSubTab === 'nonKognitif' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                    >
+                      A. Non-Kognitif
+                    </button>
+                    <button
+                      onClick={() => setAwalSubTab('kognitifMateri')}
+                      className={`flex-1 min-w-[130px] py-2 text-center text-[10px] font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap ${awalSubTab === 'kognitifMateri' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                    >
+                      B. Kognitif - Materi
+                    </button>
+                    <button
+                      onClick={() => setAwalSubTab('kognitifKompetensi')}
+                      className={`flex-1 min-w-[140px] py-2 text-center text-[10px] font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap ${awalSubTab === 'kognitifKompetensi' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                    >
+                      C. Kognitif - Kompetensi
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {currentStep === 9 && (
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Fokus Penilaian:</label>
+                  <div className="flex bg-slate-100 p-1.5 rounded-2xl gap-1">
+                    <button
+                      onClick={() => setFormatifSumatifSubTab('formatif')}
+                      className={`flex-1 py-2 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${formatifSumatifSubTab === 'formatif' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                    >
+                      Asesmen Formatif (Aktivitas & Ide)
+                    </button>
+                    <button
+                      onClick={() => setFormatifSumatifSubTab('sumatif')}
+                      className={`flex-1 py-2 text-center text-xs font-bold rounded-xl transition-all cursor-pointer ${formatifSumatifSubTab === 'sumatif' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                    >
+                      Asesmen Sumatif (Kinerja & Ide)
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <button
                 onClick={generateStep}
                 disabled={loading}
