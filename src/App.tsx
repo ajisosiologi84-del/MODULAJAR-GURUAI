@@ -7,17 +7,23 @@ import {
   X,
   ChevronRight,
   Info,
-  Zap
+  Zap,
+  Settings,
+  LogOut
 } from "lucide-react";
 import { IdentityForm, IdentityData } from "./components/IdentityForm";
 import { WorkflowSteps } from "./components/WorkflowSteps";
 import { Preview } from "./components/Preview";
 import { motion, AnimatePresence } from "motion/react";
 import { useLocalStorage } from "./hooks/useLocalStorage";
+import { UserAccount } from "./types/auth";
+import { LoginScreen, AdminPanel } from "./components/Auth";
 
 type TabType = "WORKFLOW" | "PREVIEW";
 
 export default function App() {
+  const [currentUser, setCurrentUser] = useLocalStorage<UserAccount | null>("gurutools_currentUser", null);
+  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [activeTab, setActiveTab] = useLocalStorage<TabType>("gurutools_activeTab", "WORKFLOW");
   const [identity, setIdentity] = useLocalStorage<IdentityData>("gurutools_identity", {
     teacherName: "",
@@ -83,6 +89,10 @@ export default function App() {
     setActiveTab("WORKFLOW");
   };
 
+  if (!currentUser) {
+    return <LoginScreen onLoginSuccess={setCurrentUser} />;
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
       <div className="md:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-50">
@@ -92,12 +102,33 @@ export default function App() {
           </div>
           <span className="font-display font-bold text-slate-800">Guru AI</span>
         </div>
-        <button 
-          onClick={() => setShowIdentity(!showIdentity)}
-          className="p-2 bg-slate-100 rounded-lg text-slate-600"
-        >
-          {showIdentity ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        <div className="flex items-center gap-1">
+          {currentUser.role === "admin" && (
+            <button
+              onClick={() => setIsAdminPanelOpen(true)}
+              className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+              title="Kelola User"
+            >
+              <Settings size={18} />
+            </button>
+          )}
+          <button
+            onClick={() => {
+              setCurrentUser(null);
+              handleReset();
+            }}
+            className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors mr-1"
+            title="Logout"
+          >
+            <LogOut size={18} />
+          </button>
+          <button 
+            onClick={() => setShowIdentity(!showIdentity)}
+            className="p-2 bg-slate-100 rounded-lg text-slate-600"
+          >
+            {showIdentity ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence mode="wait">
@@ -109,13 +140,45 @@ export default function App() {
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="w-full md:w-80 lg:w-96 bg-white border-r border-slate-200 h-[calc(100vh-60px)] md:h-screen overflow-y-auto custom-scrollbar md:sticky top-0 z-40 p-4 lg:p-6 flex flex-col no-print"
           >
-            <div className="hidden md:flex items-center gap-3 mb-8">
+            <div className="hidden md:flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-emerald-200">
                 <GraduationCap size={24} />
               </div>
               <div>
                 <h1 className="font-display font-bold text-xl text-slate-800 leading-none">Guru AI</h1>
                 <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-mono">Curriculum Assistant</p>
+              </div>
+            </div>
+
+            <div className="mb-6 p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold flex items-center justify-center text-xs uppercase">
+                  {currentUser.username[0]}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-bold text-slate-800 text-xs truncate leading-snug">{currentUser.name}</h4>
+                  <p className="text-[10px] text-slate-500 font-medium truncate">@{currentUser.username} • <span className="font-bold text-emerald-600 uppercase text-[9px]">{currentUser.role === "admin" ? "🛠️ Admin" : "🧑‍🏫 Guru"}</span></p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                {currentUser.role === "admin" && (
+                  <button
+                    onClick={() => setIsAdminPanelOpen(true)}
+                    className="flex-1 py-1.5 px-3 bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Settings size={12} /> Kelola User
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setCurrentUser(null);
+                    handleReset();
+                  }}
+                  className="py-1.5 px-3 bg-rose-50 border border-rose-100/50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer min-w-[70px]"
+                  title="Logout"
+                >
+                  <LogOut size={12} /> Logout
+                </button>
               </div>
             </div>
 
@@ -215,6 +278,14 @@ export default function App() {
           )}
         </div>
       </main>
+
+      {currentUser && (
+        <AdminPanel 
+          isOpen={isAdminPanelOpen} 
+          onClose={() => setIsAdminPanelOpen(false)} 
+          currentAdmin={currentUser} 
+        />
+      )}
     </div>
   );
 }

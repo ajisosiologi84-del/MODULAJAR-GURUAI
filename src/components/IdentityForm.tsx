@@ -24,6 +24,113 @@ export interface IdentityData {
   agencyLogo?: string;
 }
 
+interface MultiCheckboxGroupProps {
+  label: string;
+  options: string[];
+  value: string;
+  onChange: (newValue: string) => void;
+  placeholder?: string;
+}
+
+const MultiCheckboxGroup: React.FC<MultiCheckboxGroupProps> = ({ label, options, value, onChange, placeholder = "Ketik kustom & tekan Tambah..." }) => {
+  const selectedValues = value ? value.split(",").map(v => v.trim()).filter(Boolean) : [];
+  
+  const handleToggle = (option: string) => {
+    let nextValues: string[];
+    // Compare ignore case or exact? Exact to prevent duplicates for same string but preserve case.
+    if (selectedValues.includes(option)) {
+      nextValues = selectedValues.filter(v => v !== option);
+    } else {
+      nextValues = [...selectedValues, option];
+    }
+    onChange(nextValues.join(", "));
+  };
+
+  const [customVal, setCustomVal] = useState("");
+
+  const handleAddCustom = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = customVal.trim();
+    if (trimmed && !selectedValues.includes(trimmed)) {
+      const nextValues = [...selectedValues, trimmed];
+      onChange(nextValues.join(", "));
+      setCustomVal("");
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className="text-sm font-semibold text-gray-700 block">{label}</label>
+      <div className="flex flex-wrap gap-1.5 p-2 bg-gray-50 border border-gray-200 rounded-xl min-h-[50px]">
+        {options.map((opt) => {
+          const isChecked = selectedValues.includes(opt);
+          return (
+            <button
+              type="button"
+              key={opt}
+              onClick={() => handleToggle(opt)}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-all duration-200 flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 ${
+                isChecked
+                  ? "bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm"
+                  : "bg-white border-gray-200 text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
+                isChecked ? "bg-emerald-600 border-emerald-600 text-white" : "bg-white border-gray-300"
+              }`}>
+                {isChecked && (
+                  <svg className="w-2.5 h-2.5 stroke-[3] stroke-current animate-scale-in" fill="none" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </div>
+              {opt}
+            </button>
+          );
+        })}
+        {/* Render selected custom items not in the predefined list */}
+        {selectedValues.filter(val => !options.includes(val)).map((val) => (
+          <button
+            type="button"
+            key={val}
+            onClick={() => handleToggle(val)}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          >
+            <div className="w-3.5 h-3.5 rounded border flex items-center justify-center bg-emerald-600 border-emerald-600 text-white">
+              <svg className="w-2.5 h-2.5 stroke-[3] stroke-current" fill="none" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            {val}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={customVal}
+          onChange={(e) => setCustomVal(e.target.value)}
+          placeholder={placeholder}
+          className="flex-1 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-gray-400"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleAddCustom(e);
+            }
+          }}
+        />
+        <button
+          type="button"
+          onClick={handleAddCustom}
+          className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all"
+        >
+          Tambah
+        </button>
+      </div>
+    </div>
+  );
+};
+
 interface IdentityFormProps {
   data: IdentityData;
   onChange: (data: IdentityData) => void;
@@ -106,70 +213,82 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({ data, onChange, onRe
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4">
-          <div className="space-y-1.5 md:col-span-2">
-            <label className="text-sm font-medium text-gray-700">Model Pembelajaran</label>
-            <input type="text" name="model" list="model-options" value={data.model} onChange={handleChange} placeholder="Misal: PjBL" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
-            <datalist id="model-options">
-              <option value="Problem Based Learning (PBL)" />
-              <option value="Project Based Learning (PjBL)" />
-              <option value="Inquiry Learning" />
-              <option value="Discovery Learning" />
-              <option value="Cooperative Learning" />
-              <option value="Teaching at the Right Level (TaRL)" />
-              <option value="Berdiferensiasi" />
-              <option value="Flipped Classroom" />
-              <option value="Blended Learning" />
-            </datalist>
+          <div className="md:col-span-2">
+            <MultiCheckboxGroup
+              label="Model Pembelajaran"
+              options={[
+                "Problem Based Learning (PBL)",
+                "Project Based Learning (PjBL)",
+                "Inquiry Learning",
+                "Discovery Learning",
+                "Cooperative Learning",
+                "Teaching at the Right Level (TaRL)",
+                "Berdiferensiasi",
+                "Flipped Classroom",
+                "Blended Learning"
+              ]}
+              value={data.model}
+              onChange={(val) => onChange({ ...data, model: val })}
+              placeholder="Ketik model kustom & tekan Tambah..."
+            />
           </div>
         </div>
 
         {/* Profil Murid Section */}
         <div className="space-y-4 border-t pt-4">
           <h4 className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Data Profil Murid</h4>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-gray-700">Hobi/Minat</label>
-              <input type="text" name="studentHobbies" list="hobi-options" value={data.studentHobbies} onChange={handleChange} placeholder="Musik, Game, Canva..." className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
-              <datalist id="hobi-options">
-                <option value="Olahraga (Sepak Bola, Basket, dll)" />
-                <option value="Seni (Musik, Tari, Melukis)" />
-                <option value="Teknologi & Game" />
-                <option value="Membaca & Menulis" />
-                <option value="Sains & Eksperimen" />
-              </datalist>
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-gray-700">Gaya Belajar</label>
-              <input type="text" name="learningStyles" list="gaya-belajar-options" value={data.learningStyles} onChange={handleChange} placeholder="Visual, Diskusi, Proyek..." className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
-              <datalist id="gaya-belajar-options">
-                <option value="Visual (Melihat gambar, grafik, video)" />
-                <option value="Auditori (Mendengar penjelasan, diskusi)" />
-                <option value="Kinestetik (Praktik langsung, bergerak)" />
-                <option value="Membaca/Menulis (Mencatat, membaca teks)" />
-              </datalist>
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-gray-700">Latar Belakang</label>
-              <input type="text" name="studentBackground" list="latar-belakang-options" value={data.studentBackground} onChange={handleChange} placeholder="Anak Nelayan, Pesisir..." className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
-              <datalist id="latar-belakang-options">
-                <option value="Keluarga Petani/Pekebun" />
-                <option value="Keluarga Nelayan/Pesisir" />
-                <option value="Keluarga Pekerja Kantoran/Pabrik" />
-                <option value="Keluarga Pedagang/Wiraswasta" />
-                <option value="Latar Belakang Campuran" />
-              </datalist>
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-gray-700">Lingkungan</label>
-              <input type="text" name="studentEnv" list="lingkungan-options" value={data.studentEnv} onChange={handleChange} placeholder="Perkotaan, Desa..." className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" />
-              <datalist id="lingkungan-options">
-                <option value="Perkotaan (Urban)" />
-                <option value="Pedesaan (Rural)" />
-                <option value="Pesisir Pantai" />
-                <option value="Pegunungan/Dataran Tinggi" />
-                <option value="Kawasan Industri" />
-              </datalist>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <MultiCheckboxGroup
+              label="Hobi/Minat"
+              options={[
+                "Olahraga (Sepak Bola, Basket, dll)",
+                "Seni (Musik, Tari, Melukis)",
+                "Teknologi & Game",
+                "Membaca & Menulis",
+                "Sains & Eksperimen"
+              ]}
+              value={data.studentHobbies}
+              onChange={(val) => onChange({ ...data, studentHobbies: val })}
+              placeholder="Tambah hobi kustom..."
+            />
+            <MultiCheckboxGroup
+              label="Gaya Belajar"
+              options={[
+                "Visual (Melihat gambar, grafik, video)",
+                "Auditori (Mendengar penjelasan, diskusi)",
+                "Kinestetik (Praktik langsung, bergerak)",
+                "Membaca/Menulis (Mencatat, membaca teks)"
+              ]}
+              value={data.learningStyles}
+              onChange={(val) => onChange({ ...data, learningStyles: val })}
+              placeholder="Tambah gaya kustom..."
+            />
+            <MultiCheckboxGroup
+              label="Latar Belakang"
+              options={[
+                "Keluarga Petani/Pekebun",
+                "Keluarga Nelayan/Pesisir",
+                "Keluarga Pekerja Kantoran/Pabrik",
+                "Keluarga Pedagang/Wiraswasta",
+                "Latar Belakang Campuran"
+              ]}
+              value={data.studentBackground}
+              onChange={(val) => onChange({ ...data, studentBackground: val })}
+              placeholder="Tambah latar belakang..."
+            />
+            <MultiCheckboxGroup
+              label="Lingkungan"
+              options={[
+                "Perkotaan (Urban)",
+                "Pedesaan (Rural)",
+                "Pesisir Pantai",
+                "Pegunungan/Dataran Tinggi",
+                "Kawasan Industri"
+              ]}
+              value={data.studentEnv}
+              onChange={(val) => onChange({ ...data, studentEnv: val })}
+              placeholder="Tambah lingkungan..."
+            />
           </div>
         </div>
 
