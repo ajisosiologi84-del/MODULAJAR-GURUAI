@@ -238,7 +238,7 @@ Untuk mendapatkan informasi murid melalui asesmen sumatif, bisa dengan beragam c
 
   // STEP 10: Finalisasi Modul Ajar (Lengkap)
   STEP_10_FINAL: (identity: any, cumulativeResults: string) => `
-Sebagai Ahli Kurikulum Merdeka Terkemuka, gabungkan dan formulasikan seluruh hasil langkah yang telah dikerjakan di bawah ini menjadi satu dokumen utuh: **MODUL AJAR (RPP) PEMBELAJARAN MENDALAM** dengan Komponen Minimum yang elegan, solid, dan siap pakai.
+Sebagai Ahli Kurikulum Merdeka Terkemuka dan Pakar Pembelajaran Mendalam (Deep Learning), gabungkan dan formulasikan seluruh hasil langkah yang telah dikerjakan di bawah ini menjadi satu dokumen utuh: **MODUL AJAR (RPP) PEMBELAJARAN MENDALAM** dengan Komponen Minimum yang elegan, solid, sistematis, dan siap pakai.
 
 IDENTITAS UMUM PERANGKAT:
 - **Nama Guru**: ${identity.teacherName}
@@ -257,48 +257,90 @@ HASIL KERJA LANGKAH 1 s/d 9:
 ${cumulativeResults}
 
 TUGAS ANDA:
-Strukturkan seluruh isian di atas ke dalam format utuh Komponen Minimum Modul Ajar di bawah ini secara rapi, indah, menggunakan Markdown terstruktur:
+Strukturkan seluruh isian di atas ke dalam format utuh Komponen Minimum Modul Ajar di bawah ini secara rapi, indah, menggunakan Markdown terstruktur. Pastikan tidak ada informasi penting dari langkah 1-9 yang terlewat, melainkan disintesis menjadi modul yang utuh dan operasional:
 
 # MODUL AJAR (RPP) PEMBELAJARAN MENDALAM
 
-## I. IDENTITAS
-- **Nama Guru**: ${identity.teacherName}
-- **Kelas / Semester**: Kelas ${identity.class} / ${identity.semester || "-"}
+## I. IDENTITAS UMUM
+- **Penyusun**: ${identity.teacherName}
+- **Instansi**: ${identity.schoolName}
+- **NIP**: ${identity.teacherNip || "-"}
+- **Fase / Kelas**: Fase ${identity.phase} / Kelas ${identity.class}
+- **Semester / TP**: ${identity.semester || "-"} / Tahun Ajaran Aktif
 - **Mata Pelajaran**: ${identity.subject}
-- **Alokasi Waktu**: ${identity.duration || "2 x 45 Menit"}
+- **Alokasi Waktu**: ${identity.duration || "2 x 45 Menit"} (Satu Pertemuan)
 - **Jam Pelajaran per Pekan**: ${identity.hoursPerWeek || "3 x 45 Menit"}
-- **Jumlah Pekan per Tahun/2 Semester**: ${identity.weeksPerYearCount || "36 Pekan"}
+- **Alokasi Pekan / Tahun**: ${identity.weeksPerYearCount || "36 Pekan"}
 
 ## II. PROFIL MURID
-- **Minat / Hobi**: ${identity.studentHobbies || "Deskripsikan secara rinci berdasarkan data minat murid"}
-- **Cara Belajar**: ${identity.learningStyles || "Deskripsikan cara belajar visual/auditori/kinestetik yang dominan"}
-- **Lingkungan tempat tinggal**: ${identity.studentEnv || "Deskripsikan profil sarana, lingkungan tempat tinggal, dan latar belakang keluarga murid"}
+- **Minat / Hobi Dominan**: ${identity.studentHobbies || "Deskripsikan secara rinci berdasarkan data minat murid"}
+- **Gaya Belajar (Visual/Auditori/Kinestetik)**: ${identity.learningStyles || "Deskripsikan persentase atau kecenderungan cara belajar murid"}
+- **Kondisi Lingkungan & Sarana Belajar**: ${identity.studentEnv || "Deskripsikan profil sarana, lingkungan tempat tinggal, dan latar belakang keluarga murid secara kontekstual"}
 
-## III. IDENTIFIKASI
-- **Dimensi Profil Lulusan (DPL)**:
-  - [Identifikasi kaitan dimensi lulusan terpilih dengan aktivitas pembelajaran nyata]
+## III. IDENTIFIKASI DIMENSI PROFIL LULUSAN (DPL)
+- **Dimensi Utama**: [Sebutkan 4 DPL prioritas pada pembelajaran mendalam: Kreativitas, Kolaborasi, Penalaran Kritis, Komunikasi]
+- **Aktivitas Hubungan Karakter**:
+  - [Uraikan secara konkret bagaimana aktivitas pembelajaran merangsang kepedulian sosial, keimanan/ketakwaan, kemandirian, dan komunikasi antarmurid]
 
-## IV. DESAIN PEMBELAJARAN
-- **Tujuan Pembelajaran**: ${identity.topic}
-- **Praktik Pedagogis**: [Model Pembelajaran, misal: Pembelajaran Berbasis Proyek (PjBL) dengan pendekatan Kontekstual]
-- **Kemitraan Pembelajaran**: [Mitra kolaborasi]
-- **Lingkungan Pembelajaran**: [Ruang belajar fisik, virtual, atau budaya kelas yang dikembangkan]
-- **Pemanfaatan Digital**: [Alat bantu teknologi digital/interaktif]
+## IV. DESAIN PEMBELAJARAN (DESKRIPSI KERANGKA)
+- **Tujuan Pembelajaran (TP)**: ${identity.topic}
+- **Indikator Ketercapaian Tujuan Pembelajaran (IKTP) / Alur (ATP)**:
+  - [Pindahkan pemetaan dan indikator capaian mingguan/pertemuan dari hasil Langkah 2]
+- **Praktik Pedagogis**: [Pindahkan model/strategi pembelajaran mendalam seperti PjBL/PBL dari Langkah 3]
+- **Kemitraan Pembelajaran**: [Pindahkan mitra kolaborasi sekolah/masyarakat/orang tua dari Langkah 3]
+- **Lingkungan Pembelajaran**: [Pindahkan integrasi ruang fisik, virtual & budaya belajar dari Langkah 3]
+- **Pemanfaatan Digital**: [Pindahkan pemanfaatan tools assessment/perpustakaan digital dari Langkah 3]
 
-## V. PENGALAMAN BELAJAR
-- **Memahami (Prinsip Pembelajaran)**: [Aktivitas dari Langkah 4]
-- **Mengaplikasikan (Prinsip Pembelajaran)**: [Aktivitas dari Langkah 4]
-- **Merefleksikan (Prinsip Pembelajaran)**: [Aktivitas dari Langkah 4]
+## V. SINOPSIS PENGALAMAN BELAJAR (DEEP LEARNING ENGINE)
+*Berlandaskan prinsip Mindful, Meaningful, dan Joyful:*
+- **1. Tahap MEMAHAMI**:
+  - [Sajikan deskripsi aktivitas guru & murid lengkap dengan alokasi waktu dari Langkah 4]
+- **2. Tahap MENGAPLIKASIKAN**:
+  - [Sajikan deskripsi aktivitas guru & murid lengkap dengan alokasi waktu dari Langkah 4]
+- **3. Tahap MEREFLEKSIKAN**:
+  - [Sajikan deskripsi aktivitas guru & murid lengkap dengan alokasi waktu dari Langkah 4]
 
-## VI. ASESMEN
-- **Assessment of Learning (Awal)**: [Pindahkan konsep dari Langkah 5 & 7]
-- **Assessment as Learning (Proses)**: [Pindahkan hasil dari Langkah 5 & 9 (Formatif)]
-- **Assessment for Learning (Akhir)**: [Pindahkan hasil dari Langkah 5 & 9 (Sumatif)]
+## VI. STRATEGI PEMBELAJARAN DIFERENSIASI (LANGKAH 8)
+- **Diferensiasi Konten**: [Penyesuaian materi bacaan, video, atau bahan studi kasus berdasarkan kesiapan belajar siswa]
+- **Diferensiasi Proses**:
+  - *Kelompok Kesiapan Rendah*: [Scaffolding intensif dari guru untuk murid yang masih kesulitan]
+  - *Kelompok Kesiapan Sedang*: [Panduan penugasan terstruktur untuk murid yang sudah tahu dasar tapi belum mendalam]
+  - *Kelompok Kesiapan Tinggi*: [Penugasan mandiri bersifat studi kasus mendalam/analisis dampak]
+- **Diferensiasi Produk**: [Kebebasan memilih media presentasi/karya akhir sesuai gaya belajar dan minat murid]
 
-## VII. RUBRIK PENILAIAN & LAMPIRAN
-[Sajikan Tabel Rubrik Penilaian Kinerja 4 Level dari Langkah 6 secara utuh]
-[Sajikan Lampiran Soal Pilihan Ganda Asesmen Awal dari Langkah 7 untuk Non-Kognitif dan Kognitif sebagai kesatuan modul]
+## VII. RENCANA ASESMEN PEMBELAJARAN MENDALAM
+- **A. Asesmen Diagnostik (Awal Pembelajaran)**:
+  - *Tujuan*: Mengukur kesiapan belajar non-kognitif (profil belajar/sarana) dan kognitif (materi prasyarat/kompetensi).
+  - *Teknik*: Tes Tertulis Pilihan Ganda.
+- **B. Asesmen Formatif (Selama Proses Pembelajaran)**:
+  - *Assessment for Learning (AfL) - Umpan Balik Guru*: [Pindahkan aktivitas formatif dari Langkah 9, seperti observasi, exit ticket, atau jurnal dialog]
+  - *Assessment as Learning (AaL) - Refleksi Mandiri/Sejawat*: [Pindahkan instrumen penilaian diri/antar-rekan dari Langkah 5]
+- **C. Asesmen Sumatif (Akhir Pembelajaran / Assessment of Learning - AoL)**:
+  - *Tujuan*: Mengukur pencapaian kompetensi akhir peserta didik secara autentik.
+  - *Teknik & Instrumen*: [Pindahkan Asesmen Kinerja / Karya Nyata beserta 10 ide sumatif dari Langkah 9]
 
-Berikan penutup dokumen berupa kolom pengesahan otomatis antara Kepala Sekolah (${identity.principalName || "(Nama Kepala Sekolah)"}) dan Guru Mata Pelajaran (${identity.teacherName}).
+## VIII. RUBRIK PENILAIAN & LAMPIRAN SOAL
+### 📊 Rubrik Kriteria Pembelajaran Mendalam (Skala 4 Tingkat)
+[Pindahkan tabel rubrik penilaian kinerja yang deskriptif dan akurat dari Langkah 6, lengkap dengan kriteria 4 level: Baru Memulai, Berkembang, Cakap, Sangat Berkembang]
+
+### 📝 Lampiran 1: Instrumen Soal Asesmen Diagnostik Non-Kognitif
+[Tampilkan 3 butir soal PG beserta kunci jawaban dari Langkah 7-A]
+
+### 📝 Lampiran 2: Instrumen Soal Asesmen Diagnostik Kognitif (Materi Prasyarat)
+[Tampilkan 3 butir soal PG berjenjang kesulitan beserta kunci jawaban dari Langkah 7-B]
+
+### 📝 Lampiran 3: Instrumen Soal Asesmen Diagnostik Kognitif (Tingkat Kompetensi)
+[Tampilkan butir-butir soal PG berbasis Taksonomi Bloom (mengingat s/d menciptakan) beserta kunci jawaban dari Langkah 7-C]
+
+---
+
+### KOTAK PENGESAHAN DOKUMEN
+Mengetahui,
+Kepala Sekolah: ${identity.principalName || "(Nama Kepala Sekolah)"}
+NIP: ${identity.principalNip || "-"}
+
+Serta dibuat di: ${identity.creationPlace || "-"}
+Oleh Guru Mata Pelajaran: ${identity.teacherName}
+NIP: ${identity.teacherNip || "-"}
 `
 };
